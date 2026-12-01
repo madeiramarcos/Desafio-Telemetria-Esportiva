@@ -6,7 +6,8 @@ Este repositório contém a análise de dados desenvolvida para o desafio **Tema
 
 ---
 
-Atividade baseada em exercício proposto no Bootcamp de Análise de Dados da Generation-Brasil, sob supervisão do professor Luyz Chiavini **[Repositório da Atividade](github.com/ChiaviniK/desafio2)**. 
+Atividade baseada em exercício proposto no Bootcamp de Análise de Dados da Generation-Brasil, sob supervisão do professor **[Luyz Chiavini](github.com/ChiaviniK)**.  
+Repositório da atividade: **[Tema 07 - Telemetria Esportiva](github.com/ChiaviniK/desafio2)**. 
 
 > **Nota:** Trata-se de um cenário simulado para fins de estudo e prática de análise estatística de dados.
 
