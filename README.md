@@ -60,4 +60,4 @@ Para facilitar a consulta rápida dos indicadores e a exploração visual dos re
 
 ---
 
-*DISCLAIMER: A formatação e a estilização dos gráficos apresentados neste projeto foram auxiliadas por ferramentas de IA.*
+*DISCLAIMER: A formatação e a estilização dos gráficos, diagramação de relatório executivo e dashboard em html apresentados neste projeto foram auxiliadas por ferramentas de IA.*
