@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telemetria Esportiva — Análise Estatística & Insights (Python)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-3">
+            Telemetria Esportiva - Atividade prática em Python
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Dashboard Analítico de Telemetria &amp; Consistência de Pilotos
+          </h1>
+          <p class="mt-2 text-sm text-slate-300 max-w-3xl leading-relaxed">
+            Atividade baseada em exercício proposto no <strong class="text-white">Bootcamp de Análise de Dados da Generation-Brasil</strong>, sob supervisão do professor <strong class="text-white">Luyz Chiavini</strong> (<a href="https://github.com/ChiaviniK/desafio2" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline mono text-xs">Repositório da Atividade</a>).
+          </p>
+          <div class="mt-4">
+            <a href="https://github.com/madeiramarcos/Desafio-Telemetria-Esportiva" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span>Repositório Github (madeiramarcos)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 lg:min-w-[290px]">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Equipe Responsável</p>
+          <ul class="text-sm text-slate-200 space-y-1 font-medium">
+            <li>• Adrielly O</li>
+            <li>• Alvaro C</li>
+            <li>• Marcos M</li>
+            <li>• Roberta O</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Section 1: KPIs & Integridade da Base -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Raio-X e Integridade da Base Unificada (<span class="mono text-sm text-blue-600">merge</span>)</h2>
+          <p class="text-xs text-slate-500">Integração <span class="mono">pd.merge(df_voltas, df_pilotos, on='piloto_id', how='left')</span> sem valores nulos (0 nulls).</p>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          100% Integridade Referencial Verificada
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Total de Voltas</p>
+          <p class="mt-1 text-2xl font-extrabold text-slate-900 mono">55.000</p>
+          <p class="mt-1 text-[11px] text-slate-400">voltas.csv (1 a 50)</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Corridas Únicas</p>
+          <p class="mt-1 text-2xl font-extrabold text-slate-900 mono">3.000</p>
+          <p class="mt-1 text-[11px] text-slate-400">corrida_id distintos</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Pilotos Ativos</p>
+          <p class="mt-1 text-2xl font-extrabold text-slate-900 mono">10.739</p>
+          <p class="mt-1 text-[11px] text-slate-400">de 10.800 cadastrados</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Tempo Médio Volta</p>
+          <p class="mt-1 text-2xl font-extrabold text-blue-600 mono">75,04s</p>
+          <p class="mt-1 text-[11px] text-slate-400">DP: 8,33s | Med: 75,02s</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Velocidade Média</p>
+          <p class="mt-1 text-2xl font-extrabold text-slate-900 mono">63,16 <span class="text-xs font-semibold">km/h</span></p>
+          <p class="mt-1 text-[11px] text-slate-400">DP: 7,27 | Med: 62,40</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium text-slate-500">Panes Secas (0%)</p>
+          <p class="mt-1 text-2xl font-extrabold text-red-600 mono">854</p>
+          <p class="mt-1 text-[11px] text-slate-400">1,55% das voltas (v. 46–50)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Estatísticas Descritivas & Consistência vs Velocidade -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Tabela Estatística -->
+      <div class="card p-5 lg:col-span-7 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">2. Estatística Descritiva das Variáveis de Telemetria</h2>
+          <p class="text-xs text-slate-500 mb-4">Medidas de tendência central e dispersão calculadas sobre os 55.000 registros de volta.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Variável</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Média</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Mediana</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Moda</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Desvio Padrão</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Variância</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Amplitude</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 mono text-xs">
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-2.5 px-3 font-sans font-semibold text-slate-800">tempo_volta_seg</td>
+                  <td class="py-2.5 px-2 text-right">75,04</td>
+                  <td class="py-2.5 px-2 text-right">75,02</td>
+                  <td class="py-2.5 px-2 text-right">50,00</td>
+                  <td class="py-2.5 px-2 text-right font-semibold text-blue-600">8,33</td>
+                  <td class="py-2.5 px-2 text-right">69,46</td>
+                  <td class="py-2.5 px-3 text-right">61,97</td>
+                </tr>
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-2.5 px-3 font-sans font-semibold text-slate-800">velocidade_media_kmh</td>
+                  <td class="py-2.5 px-2 text-right">63,16</td>
+                  <td class="py-2.5 px-2 text-right">62,40</td>
+                  <td class="py-2.5 px-2 text-right">60,70</td>
+                  <td class="py-2.5 px-2 text-right font-semibold text-blue-600">7,27</td>
+                  <td class="py-2.5 px-2 text-right">52,90</td>
+                  <td class="py-2.5 px-3 text-right">51,80</td>
+                </tr>
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-2.5 px-3 font-sans font-semibold text-slate-800">combustivel_restante_pct</td>
+                  <td class="py-2.5 px-2 text-right">53,06</td>
+                  <td class="py-2.5 px-2 text-right">53,60</td>
+                  <td class="py-2.5 px-2 text-right">0,00</td>
+                  <td class="py-2.5 px-2 text-right font-semibold text-blue-600">27,12</td>
+                  <td class="py-2.5 px-2 text-right">735,24</td>
+                  <td class="py-2.5 px-3 text-right">98,50</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-lg bg-blue-50 border border-blue-100 text-xs text-slate-700 leading-relaxed">
+          <strong class="text-blue-900">Questão-Chave — Consistência vs. Velocidade Média:</strong> Um piloto com média de <strong>75s e desvio padrão de 2s</strong> é superior a outro com média de <strong>75s e desvio padrão de 10s</strong>. A baixa dispersão evita desgaste prematuro de pneus/combustível, reduz erros e incidentes em pelotão e torna previsível a janela de <em>pit-stop</em>.
+        </div>
+      </div>
+
+      <!-- Histograma Tempo de Volta -->
+      <div class="card p-5 lg:col-span-5">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-base font-bold text-slate-900">Distribuição do Tempo de Volta</h3>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Aproximação Normal</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">Simetria entre média (75,04s) e mediana (75,02s) sobre 55.000 voltas.</p>
+        <div class="chart-container" style="height: 245px;">
+          <canvas id="histTempoChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 4 Insights Estratégicos & Recomendações -->
+    <section class="space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">3. Insights Estratégicos &amp; Recomendações Práticas para a Liga</h2>
+        <p class="text-xs text-slate-500">Evidências quantitativas extraídas da base integrada (<span class="mono">voltas.csv + pilotos.csv</span>) e direcionamentos para o regulamento.</p>
+      </div>
+
+      <!-- Grid 2x2 para os 4 Insights -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- INSIGHT 1 -->
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-red-100 text-red-700">INSIGHT 1 • GESTÃO ENERGÉTICA</span>
+              <span class="mono text-xs text-slate-500">Voltas 36 a 50 = 100% do risco</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Prevenção de Pane Seca &amp; Janela de Pit-Stop</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+              <strong>Diagnóstico:</strong> Nas faixas <strong>1–15</strong> (média 85,19%) e <strong>16–35</strong> (média 52,89%), há <strong>0 ocorrências</strong> críticas. Todo o risco concentra-se na faixa <strong>36–50</strong> (média 20,79%): o alerta crítico (&lt;5%) surge na <strong>volta 44</strong> (1.839 registros; 3,34%) e a pane seca (0,0%) inicia na <strong>volta 46</strong> (854 abandonos; 1,55%).
+            </p>
+            <div class="mt-2.5 p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <strong>Recomendação:</strong> Instituir janela obrigatória/recomendada de reabastecimento entre as <strong>voltas 24 e 30</strong> em provas de 50 voltas e configurar alerta telemétrico padrão aos <strong>10% de reserva</strong>.
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="fuelChart"></canvas>
+          </div>
+        </div>
+
+        <!-- INSIGHT 2 -->
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700">INSIGHT 2 • LICENCIAMENTO</span>
+              <span class="mono text-xs text-slate-500">381 pilotos (&ge; 10 voltas)</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Índice de Consistência Individual (Desvio Padrão)</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+              <strong>Diagnóstico:</strong> Entre os 381 pilotos com &ge; 10 voltas, o tempo médio permanece concentrado em torno de <strong>74,82s</strong> (DP entre pilotos de 2,49s), mas o desvio padrão individual oscila de <strong>2,80s</strong> (alta regularidade) até <strong>13,72s</strong> (ritmo errático), com mediana em <strong>8,15s</strong>.
+            </p>
+            <div class="mt-2.5 p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <strong>Recomendação:</strong> Adotar um <strong>Índice de Consistência</strong> (teto máximo de desvio padrão em volta limpa) como critério de promoção de licença, valorizando regularidade além da volta rápida (<em>hotlap</em>).
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="scatterPilotosChart"></canvas>
+          </div>
+        </div>
+
+        <!-- INSIGHT 3 -->
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">INSIGHT 3 • BALANCEAMENTO (BoP)</span>
+              <span class="mono text-xs text-slate-500">4 categorias analisadas</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Equilíbrio de Desempenho entre Categorias</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+              <strong>Diagnóstico:</strong> As quatro classes possuem nivelamento quase idêntico no tempo médio (~75,0s) e desvio padrão (~8,33s), porém divergem na taxa de pane seca: <strong>stock_sim (1,70%)</strong> e <strong>kart (1,60%)</strong> sofrem mais abandonos energéticos que <strong>formula_sim (1,45%)</strong> e <strong>rally_sim (1,41%)</strong>.
+            </p>
+            <div class="mt-2.5 p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <strong>Recomendação:</strong> Calibrar o <strong>Balance of Performance (BoP)</strong> de consumo energético e capacidade de tanque em <em>stock_sim</em> e <em>kart</em> para equalizar as estratégias de parada entre classes.
+            </div>
+          </div>
+
+          <div class="chart-container" style="height: 245px;">
+            <canvas id="categoriaChart"></canvas>
+          </div>
+        </div>
+
+        <!-- INSIGHT 4 -->
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">INSIGHT 4 • ENGENHARIA DE EQUIPES</span>
+              <span class="mono text-xs text-slate-500">Escuderias &ge; 500 voltas</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Eficiência Operacional e Estabilidade por Equipe</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+              <strong>Diagnóstico:</strong> Entre as escuderias de maior rodagem (&ge; 500 voltas), observa-se diferença clara de controle operacional: <strong>Equipe Sit Racing (DP 7,87s)</strong> e <strong>Equipe Omnis Racing (DP 7,89s)</strong> mantêm ritmo mais estável que <strong>Equipe Dolor Racing (DP 8,52s)</strong> e <strong>Equipe Totam Racing (DP 8,50s)</strong>.
+            </p>
+            <div class="mt-2.5 p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <strong>Recomendação:</strong> Criar um programa de <strong>Setup Base e Telemetria Compartilhada</strong> para pilotos independentes e equipes menores, reduzindo a dispersão técnica do grid.
+            </div>
+          </div>
+
+          <div class="chart-container" style="height: 245px;">
+            <canvas id="equipesChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 4: Resumo Tabular por Faixa de Volta e Categoria -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">Detalhamento por Faixa de Volta (<span class="mono text-xs">pd.cut</span>)</h3>
+        <p class="text-xs text-slate-500 mb-3">Comportamento de <span class="mono">combustivel_restante_pct</span> ao longo das fases da prova.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th class="py-2 px-3 font-semibold">Faixa de Voltas</th>
+                <th class="py-2 px-2 font-semibold text-right">Voltas</th>
+                <th class="py-2 px-2 font-semibold text-right">Média (%)</th>
+                <th class="py-2 px-2 font-semibold text-right">Mediana (%)</th>
+                <th class="py-2 px-2 font-semibold text-right">DP (%)</th>
+                <th class="py-2 px-2 font-semibold text-right">&lt; 5%</th>
+                <th class="py-2 px-3 font-semibold text-right">Pane (0%)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 mono">
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">1 a 15 (Início)</td>
+                <td class="py-2 px-2 text-right">16.537</td>
+                <td class="py-2 px-2 text-right">85,19</td>
+                <td class="py-2 px-2 text-right">85,30</td>
+                <td class="py-2 px-2 text-right">8,19</td>
+                <td class="py-2 px-2 text-right text-slate-400">0</td>
+                <td class="py-2 px-3 text-right text-slate-400">0</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">16 a 35 (Meio)</td>
+                <td class="py-2 px-2 text-right">22.111</td>
+                <td class="py-2 px-2 text-right">52,89</td>
+                <td class="py-2 px-2 text-right">53,40</td>
+                <td class="py-2 px-2 text-right">11,86</td>
+                <td class="py-2 px-2 text-right text-slate-400">0</td>
+                <td class="py-2 px-3 text-right text-slate-400">0</td>
+              </tr>
+              <tr class="bg-red-50/50">
+                <td class="py-2 px-3 font-sans font-semibold text-red-700">36 a 50 (Final)</td>
+                <td class="py-2 px-2 text-right">16.352</td>
+                <td class="py-2 px-2 text-right font-semibold text-red-700">20,79</td>
+                <td class="py-2 px-2 text-right">21,40</td>
+                <td class="py-2 px-2 text-right">11,38</td>
+                <td class="py-2 px-2 text-right font-bold text-amber-700">1.839</td>
+                <td class="py-2 px-3 text-right font-bold text-red-700">854</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">Indicadores Consolidados por Categoria (<span class="mono text-xs">groupby</span>)</h3>
+        <p class="text-xs text-slate-500 mb-3">Comparativo técnico entre as 4 modalidades após o <span class="mono">merge</span>.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th class="py-2 px-3 font-semibold">Categoria</th>
+                <th class="py-2 px-2 font-semibold text-right">Pilotos</th>
+                <th class="py-2 px-2 font-semibold text-right">Voltas</th>
+                <th class="py-2 px-2 font-semibold text-right">Tempo Médio</th>
+                <th class="py-2 px-2 font-semibold text-right">DP (seg)</th>
+                <th class="py-2 px-2 font-semibold text-right">Vel. Média</th>
+                <th class="py-2 px-3 font-semibold text-right">Pane Seca</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 mono">
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">formula_sim</td>
+                <td class="py-2 px-2 text-right">3.150</td>
+                <td class="py-2 px-2 text-right">16.005</td>
+                <td class="py-2 px-2 text-right">75,07s</td>
+                <td class="py-2 px-2 text-right">8,33s</td>
+                <td class="py-2 px-2 text-right">63,14 km/h</td>
+                <td class="py-2 px-3 text-right">1,45%</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">kart</td>
+                <td class="py-2 px-2 text-right">3.212</td>
+                <td class="py-2 px-2 text-right">16.611</td>
+                <td class="py-2 px-2 text-right">75,08s</td>
+                <td class="py-2 px-2 text-right">8,34s</td>
+                <td class="py-2 px-2 text-right">63,13 km/h</td>
+                <td class="py-2 px-3 text-right">1,60%</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">rally_sim</td>
+                <td class="py-2 px-2 text-right">1.676</td>
+                <td class="py-2 px-2 text-right">8.507</td>
+                <td class="py-2 px-2 text-right">74,92s</td>
+                <td class="py-2 px-2 text-right">8,31s</td>
+                <td class="py-2 px-2 text-right">63,26 km/h</td>
+                <td class="py-2 px-3 text-right">1,41%</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-sans font-semibold text-slate-800">stock_sim</td>
+                <td class="py-2 px-2 text-right">2.701</td>
+                <td class="py-2 px-2 text-right">13.877</td>
+                <td class="py-2 px-2 text-right">75,04s</td>
+                <td class="py-2 px-2 text-right">8,34s</td>
+                <td class="py-2 px-2 text-right">63,16 km/h</td>
+                <td class="py-2 px-3 text-right font-semibold text-red-600">1,70%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <p>Telemetria Esportiva — Atividade prática em Python • Bootcamp Análise de Dados Generation</p>
+      <p>Grupo: Adrielly O, Alvaro C, Marcos M e Roberta O • Prof. Luyz Chiavini</p>
+    </div>
+  </footer>
+
+  <!-- Embedded Exact Data & Native Chart.js Rendering -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const laps = Array.from({length: 50}, (_, i) => i + 1);
+      const combLap = [98.15, 96.29, 94.47, 92.59, 90.72, 88.88, 87.0, 85.21, 83.33, 81.43, 79.65, 77.95, 75.77, 74.11, 72.29, 70.27, 68.38, 66.68, 64.87, 63.01, 61.18, 59.17, 57.42, 55.51, 53.75, 51.81, 49.89, 48.22, 46.53, 44.32, 42.73, 40.96, 38.79, 37.19, 35.34, 33.35, 31.39, 29.82, 27.72, 26.03, 23.91, 22.78, 20.31, 18.92, 17.0, 14.89, 13.05, 12.21, 10.0, 9.38];
+      const zeroLap = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 119, 184, 253, 265];
+      const alertLine10 = Array(50).fill(10);
+
+      const scatterData = {
+        formula_sim: [{"x": 75.52, "y": 6.31, "nome": "FastZero8088", "v": 10}, {"x": 75.05, "y": 9.79, "nome": "FastX7220", "v": 11}, {"x": 74.59, "y": 8.75, "nome": "ApexZero8488", "v": 10}, {"x": 73.09, "y": 7.99, "nome": "DriftRush6098", "v": 10}, {"x": 78.46, "y": 8.63, "nome": "BlazeZero9938", "v": 11}, {"x": 74.98, "y": 6.4, "nome": "VortexRS502", "v": 10}, {"x": 71.34, "y": 6.43, "nome": "ApexZero2934", "v": 10}, {"x": 71.59, "y": 9.3, "nome": "ApexPrime8788", "v": 10}, {"x": 78.6, "y": 8.23, "nome": "DriftOne1236", "v": 13}, {"x": 73.84, "y": 7.58, "nome": "BlazeRS2871", "v": 10}, {"x": 76.3, "y": 7.49, "nome": "ApexOne1902", "v": 11}, {"x": 77.93, "y": 7.18, "nome": "FastRS1", "v": 11}, {"x": 74.5, "y": 7.05, "nome": "TurboPro9380", "v": 10}, {"x": 74.36, "y": 10.65, "nome": "StormMax2704", "v": 11}, {"x": 71.48, "y": 5.93, "nome": "ApexElite381", "v": 12}, {"x": 69.67, "y": 9.17, "nome": "DriftPrime5873", "v": 11}, {"x": 75.31, "y": 2.8, "nome": "VoltMax2358", "v": 10}, {"x": 73.07, "y": 7.92, "nome": "ApexElite3264", "v": 10}, {"x": 74.54, "y": 9.39, "nome": "TurboRS6892", "v": 12}, {"x": 76.24, "y": 9.6, "nome": "FastPro5628", "v": 10}, {"x": 73.71, "y": 10.88, "nome": "BlazeRush6484", "v": 10}, {"x": 74.66, "y": 7.46, "nome": "DriftZero6721", "v": 11}, {"x": 72.49, "y": 7.13, "nome": "BlazeOne6068", "v": 10}, {"x": 75.18, "y": 6.71, "nome": "VoltMax9056", "v": 11}, {"x": 72.81, "y": 10.46, "nome": "DriftRush6652", "v": 10}, {"x": 78.16, "y": 11.4, "nome": "StormRush1478", "v": 10}, {"x": 75.4, "y": 9.09, "nome": "VortexPro2006", "v": 10}, {"x": 73.34, "y": 10.87, "nome": "VortexOne6861", "v": 12}, {"x": 74.17, "y": 9.42, "nome": "FastElite1740", "v": 12}, {"x": 73.36, "y": 10.31, "nome": "RacerElite3548", "v": 10}, {"x": 76.47, "y": 10.34, "nome": "VortexRS3064", "v": 11}, {"x": 72.81, "y": 9.45, "nome": "VoltOne4164", "v": 10}, {"x": 72.09, "y": 9.47, "nome": "TurboX3739", "v": 11}, {"x": 78.27, "y": 9.43, "nome": "DriftPrime563", "v": 10}, {"x": 74.48, "y": 11.58, "nome": "FastPrime8205", "v": 11}, {"x": 72.42, "y": 10.75, "nome": "DriftOne3427", "v": 11}, {"x": 76.58, "y": 7.39, "nome": "StormOne5304", "v": 13}, {"x": 73.5, "y": 5.17, "nome": "VortexRS51", "v": 10}, {"x": 75.98, "y": 9.65, "nome": "TurboX4934", "v": 10}, {"x": 69.03, "y": 8.09, "nome": "BlazeZero4386", "v": 10}, {"x": 77.72, "y": 10.41, "nome": "ApexPro3661", "v": 10}, {"x": 80.36, "y": 9.17, "nome": "StormMax7352", "v": 11}, {"x": 74.52, "y": 6.86, "nome": "RacerRush5349", "v": 10}, {"x": 73.06, "y": 7.93, "nome": "NitroOne1319", "v": 13}, {"x": 74.29, "y": 6.48, "nome": "NitroX2381", "v": 10}, {"x": 79.58, "y": 5.57, "nome": "TurboGT7701", "v": 11}, {"x": 74.94, "y": 7.21, "nome": "DriftElite870", "v": 11}, {"x": 75.66, "y": 8.95, "nome": "FastElite7995", "v": 12}, {"x": 76.29, "y": 7.19, "nome": "RacerPrime1151", "v": 14}, {"x": 76.68, "y": 10.1, "nome": "DriftRS44", "v": 10}, {"x": 76.65, "y": 11.2, "nome": "VortexZero2956", "v": 10}, {"x": 74.69, "y": 10.09, "nome": "DriftMax6670", "v": 12}, {"x": 76.19, "y": 7.36, "nome": "StormZero5328", "v": 10}, {"x": 76.45, "y": 6.12, "nome": "NitroZero4015", "v": 11}, {"x": 76.58, "y": 7.93, "nome": "StormRS3005", "v": 10}, {"x": 71.43, "y": 4.82, "nome": "RacerPro4701", "v": 12}, {"x": 73.23, "y": 10.62, "nome": "VoltPrime1290", "v": 11}, {"x": 71.97, "y": 10.56, "nome": "TurboPrime9994", "v": 12}, {"x": 76.78, "y": 11.27, "nome": "BlazeRS8477", "v": 10}, {"x": 76.47, "y": 7.68, "nome": "ApexPrime2523", "v": 10}, {"x": 77.05, "y": 6.61, "nome": "VortexPro6549", "v": 10}, {"x": 71.42, "y": 9.01, "nome": "FastZero6625", "v": 11}, {"x": 73.45, "y": 8.46, "nome": "VortexRush7497", "v": 14}, {"x": 74.32, "y": 6.93, "nome": "VoltPrime9931", "v": 12}, {"x": 71.73, "y": 8.25, "nome": "DriftX1768", "v": 13}, {"x": 70.89, "y": 4.99, "nome": "StormOne134", "v": 11}, {"x": 79.84, "y": 6.21, "nome": "StormRS6070", "v": 11}, {"x": 76.25, "y": 6.61, "nome": "StormMax9443", "v": 12}, {"x": 76.8, "y": 6.76, "nome": "DriftPrime2815", "v": 11}, {"x": 72.98, "y": 11.41, "nome": "NitroOne5335", "v": 10}, {"x": 78.98, "y": 5.55, "nome": "VortexGT8038", "v": 10}, {"x": 70.25, "y": 7.11, "nome": "VortexRS6454", "v": 10}, {"x": 76.87, "y": 8.9, "nome": "TurboElite3255", "v": 10}, {"x": 73.95, "y": 8.17, "nome": "RacerX6723", "v": 11}, {"x": 76.57, "y": 8.14, "nome": "FastMax6393", "v": 10}, {"x": 72.98, "y": 8.53, "nome": "VoltPrime183", "v": 10}, {"x": 74.05, "y": 7.21, "nome": "FastGT3652", "v": 10}, {"x": 74.68, "y": 7.5, "nome": "ApexPrime6196", "v": 11}, {"x": 72.0, "y": 5.16, "nome": "VoltMax5955", "v": 10}, {"x": 74.17, "y": 8.05, "nome": "DriftPro3421", "v": 10}, {"x": 75.61, "y": 8.25, "nome": "BlazeMax2948", "v": 10}, {"x": 74.04, "y": 8.97, "nome": "StormRush4509", "v": 10}, {"x": 79.22, "y": 8.56, "nome": "TurboZero5603", "v": 10}, {"x": 77.14, "y": 9.48, "nome": "FastGT8314", "v": 11}, {"x": 70.15, "y": 5.57, "nome": "DriftRush9747", "v": 10}, {"x": 74.91, "y": 7.17, "nome": "VoltOne7128", "v": 11}, {"x": 75.94, "y": 6.28, "nome": "VoltGT5693", "v": 12}, {"x": 70.91, "y": 6.96, "nome": "DriftOne9020", "v": 11}, {"x": 74.98, "y": 9.23, "nome": "VortexRS2106", "v": 11}, {"x": 76.67, "y": 5.79, "nome": "NitroElite5938", "v": 11}, {"x": 75.15, "y": 6.07, "nome": "BlazePro9459", "v": 10}, {"x": 72.73, "y": 5.37, "nome": "VoltRush4179", "v": 10}, {"x": 74.24, "y": 9.27, "nome": "StormMax5310", "v": 12}, {"x": 73.31, "y": 9.31, "nome": "TurboMax2372", "v": 10}, {"x": 76.21, "y": 10.28, "nome": "DriftPrime8056", "v": 11}, {"x": 75.37, "y": 5.09, "nome": "FastMax5295", "v": 12}, {"x": 75.35, "y": 7.53, "nome": "NitroPro1651", "v": 10}, {"x": 77.97, "y": 5.37, "nome": "BlazeElite9029", "v": 10}, {"x": 71.88, "y": 7.72, "nome": "VoltGT9482", "v": 10}, {"x": 72.25, "y": 7.03, "nome": "NitroRush8950", "v": 13}, {"x": 75.87, "y": 8.38, "nome": "BlazeZero801", "v": 10}, {"x": 71.86, "y": 6.84, "nome": "TurboPrime8895", "v": 10}, {"x": 75.39, "y": 7.85, "nome": "StormElite7236", "v": 10}],
+        kart: [{"x": 74.61, "y": 5.72, "nome": "TurboZero1798", "v": 12}, {"x": 78.43, "y": 3.85, "nome": "DriftPro7376", "v": 10}, {"x": 79.59, "y": 8.57, "nome": "StormMax3434", "v": 11}, {"x": 73.36, "y": 7.81, "nome": "VortexRS4279", "v": 10}, {"x": 76.15, "y": 8.43, "nome": "VoltElite7444", "v": 11}, {"x": 76.93, "y": 5.35, "nome": "DriftGT3820", "v": 10}, {"x": 79.54, "y": 9.77, "nome": "StormPro8355", "v": 11}, {"x": 77.93, "y": 8.89, "nome": "TurboRS7364", "v": 10}, {"x": 74.02, "y": 6.4, "nome": "FastZero5120", "v": 11}, {"x": 75.09, "y": 8.54, "nome": "VoltPro9450", "v": 10}, {"x": 74.51, "y": 10.07, "nome": "FastX9122", "v": 10}, {"x": 76.37, "y": 8.78, "nome": "TurboRush6467", "v": 10}, {"x": 74.17, "y": 6.98, "nome": "VoltGT2550", "v": 12}, {"x": 73.41, "y": 9.12, "nome": "VortexOne4781", "v": 12}, {"x": 71.01, "y": 10.16, "nome": "VoltPrime4701", "v": 11}, {"x": 72.04, "y": 7.56, "nome": "VortexX3807", "v": 10}, {"x": 76.69, "y": 10.6, "nome": "ApexRS7385", "v": 10}, {"x": 78.99, "y": 4.14, "nome": "ApexElite5769", "v": 10}, {"x": 75.98, "y": 10.29, "nome": "TurboElite8888", "v": 14}, {"x": 69.21, "y": 6.74, "nome": "VoltPrime325", "v": 11}, {"x": 74.67, "y": 8.25, "nome": "DriftPro3227", "v": 10}, {"x": 77.11, "y": 13.52, "nome": "VoltMax5106", "v": 10}, {"x": 75.97, "y": 8.4, "nome": "NitroMax3366", "v": 11}, {"x": 78.17, "y": 11.23, "nome": "VoltPro9320", "v": 12}, {"x": 77.11, "y": 7.59, "nome": "FastX4970", "v": 10}, {"x": 76.31, "y": 11.25, "nome": "NitroPrime515", "v": 10}, {"x": 74.16, "y": 7.02, "nome": "BlazeElite8838", "v": 10}, {"x": 77.31, "y": 9.37, "nome": "DriftGT4709", "v": 10}, {"x": 72.19, "y": 8.89, "nome": "ApexPrime4027", "v": 11}, {"x": 76.3, "y": 8.05, "nome": "RacerMax3361", "v": 11}, {"x": 72.74, "y": 9.26, "nome": "DriftRush2402", "v": 11}, {"x": 75.1, "y": 5.69, "nome": "StormX7579", "v": 12}, {"x": 72.51, "y": 9.74, "nome": "RacerPrime7596", "v": 10}, {"x": 71.5, "y": 5.02, "nome": "RacerRS4624", "v": 10}, {"x": 72.88, "y": 10.7, "nome": "VortexElite9974", "v": 11}, {"x": 76.92, "y": 10.69, "nome": "VortexRS887", "v": 12}, {"x": 70.74, "y": 7.81, "nome": "RacerX4226", "v": 10}, {"x": 72.2, "y": 6.22, "nome": "RacerOne7542", "v": 10}, {"x": 75.03, "y": 5.59, "nome": "RacerPro713", "v": 10}, {"x": 73.36, "y": 9.44, "nome": "RacerElite507", "v": 11}, {"x": 73.14, "y": 6.27, "nome": "TurboPro1990", "v": 10}, {"x": 74.56, "y": 6.92, "nome": "VoltRush4796", "v": 13}, {"x": 74.98, "y": 10.57, "nome": "StormMax8735", "v": 10}, {"x": 76.3, "y": 7.56, "nome": "BlazePro1086", "v": 11}, {"x": 77.19, "y": 8.3, "nome": "StormX3230", "v": 10}, {"x": 78.71, "y": 8.65, "nome": "RacerX7219", "v": 11}, {"x": 71.26, "y": 8.74, "nome": "ApexPro4731", "v": 10}, {"x": 76.63, "y": 6.92, "nome": "DriftRush3268", "v": 10}, {"x": 75.94, "y": 8.93, "nome": "RacerPrime8220", "v": 11}, {"x": 71.65, "y": 9.11, "nome": "VortexPro5308", "v": 12}, {"x": 76.51, "y": 11.07, "nome": "BlazeX3648", "v": 10}, {"x": 75.61, "y": 8.59, "nome": "VoltGT8409", "v": 10}, {"x": 77.25, "y": 12.9, "nome": "VortexElite4869", "v": 10}, {"x": 77.24, "y": 6.51, "nome": "NitroOne7583", "v": 10}, {"x": 78.26, "y": 7.16, "nome": "BlazeElite6496", "v": 10}, {"x": 78.14, "y": 5.55, "nome": "VortexOne3153", "v": 10}, {"x": 71.57, "y": 10.65, "nome": "VortexOne6574", "v": 12}, {"x": 75.48, "y": 8.07, "nome": "FastPrime4785", "v": 12}, {"x": 78.72, "y": 6.98, "nome": "NitroX7075", "v": 12}, {"x": 73.05, "y": 10.77, "nome": "ApexElite3785", "v": 10}, {"x": 75.43, "y": 8.67, "nome": "VortexGT5912", "v": 10}, {"x": 72.94, "y": 7.33, "nome": "VortexOne7012", "v": 10}, {"x": 77.13, "y": 4.99, "nome": "DriftMax9266", "v": 10}, {"x": 74.36, "y": 8.34, "nome": "ApexZero8299", "v": 15}, {"x": 76.66, "y": 10.76, "nome": "NitroX873", "v": 12}, {"x": 75.08, "y": 8.78, "nome": "VoltRS2874", "v": 10}, {"x": 77.15, "y": 6.03, "nome": "FastElite2471", "v": 11}, {"x": 71.29, "y": 7.7, "nome": "DriftElite1821", "v": 11}, {"x": 73.22, "y": 7.32, "nome": "TurboPro1932", "v": 10}, {"x": 71.93, "y": 10.33, "nome": "DriftGT5705", "v": 13}, {"x": 71.58, "y": 5.51, "nome": "FastMax3793", "v": 12}, {"x": 73.01, "y": 7.53, "nome": "StormRush6779", "v": 10}, {"x": 79.08, "y": 9.14, "nome": "VoltZero4210", "v": 11}, {"x": 73.24, "y": 10.3, "nome": "RacerX5090", "v": 10}, {"x": 73.09, "y": 9.14, "nome": "TurboRS4937", "v": 10}, {"x": 78.71, "y": 8.65, "nome": "TurboOne7576", "v": 13}, {"x": 76.93, "y": 7.26, "nome": "VoltZero6367", "v": 11}, {"x": 77.11, "y": 8.99, "nome": "RacerElite4442", "v": 10}, {"x": 74.55, "y": 11.78, "nome": "NitroElite7457", "v": 10}, {"x": 79.29, "y": 6.67, "nome": "BlazeOne212", "v": 12}, {"x": 73.7, "y": 10.44, "nome": "VortexRush5361", "v": 10}, {"x": 74.43, "y": 8.57, "nome": "VortexPro8659", "v": 11}, {"x": 80.71, "y": 9.29, "nome": "ApexX2174", "v": 10}, {"x": 79.4, "y": 8.67, "nome": "NitroRS6499", "v": 12}, {"x": 78.38, "y": 9.63, "nome": "VoltRS2635", "v": 13}, {"x": 81.1, "y": 9.82, "nome": "DriftElite643", "v": 11}, {"x": 76.52, "y": 7.74, "nome": "NitroZero6555", "v": 10}, {"x": 72.6, "y": 5.06, "nome": "VortexRush7484", "v": 10}, {"x": 74.92, "y": 7.89, "nome": "NitroGT9143", "v": 10}, {"x": 70.03, "y": 6.86, "nome": "NitroPrime8227", "v": 10}, {"x": 74.97, "y": 6.06, "nome": "FastRush9318", "v": 11}, {"x": 73.66, "y": 6.17, "nome": "FastGT5012", "v": 10}, {"x": 74.8, "y": 10.18, "nome": "RacerRush7006", "v": 10}, {"x": 75.44, "y": 8.32, "nome": "NitroGT2673", "v": 10}, {"x": 70.96, "y": 7.79, "nome": "VoltZero8938", "v": 10}, {"x": 75.98, "y": 11.24, "nome": "ApexRush4535", "v": 10}, {"x": 74.18, "y": 11.45, "nome": "VoltPrime5236", "v": 10}, {"x": 72.62, "y": 9.08, "nome": "RacerElite806", "v": 10}, {"x": 75.58, "y": 8.2, "nome": "NitroMax9169", "v": 10}, {"x": 77.62, "y": 6.3, "nome": "VoltOne5970", "v": 10}, {"x": 70.44, "y": 5.29, "nome": "DriftGT1621", "v": 10}, {"x": 76.14, "y": 6.37, "nome": "NitroElite947", "v": 10}, {"x": 75.24, "y": 8.02, "nome": "StormRS948", "v": 10}, {"x": 73.19, "y": 8.68, "nome": "VoltElite7404", "v": 10}, {"x": 80.57, "y": 7.02, "nome": "TurboPro5550", "v": 10}, {"x": 73.48, "y": 9.86, "nome": "RacerX3201", "v": 14}, {"x": 78.7, "y": 5.04, "nome": "ApexPro3553", "v": 13}, {"x": 78.39, "y": 11.46, "nome": "NitroMax2050", "v": 11}, {"x": 73.54, "y": 5.53, "nome": "ApexMax3021", "v": 10}, {"x": 75.14, "y": 7.89, "nome": "DriftGT974", "v": 11}, {"x": 73.08, "y": 6.85, "nome": "NitroX5861", "v": 10}, {"x": 74.98, "y": 6.7, "nome": "DriftX4014", "v": 10}, {"x": 75.38, "y": 4.48, "nome": "RacerGT8280", "v": 10}, {"x": 69.98, "y": 10.71, "nome": "DriftMax7519", "v": 11}, {"x": 72.98, "y": 12.57, "nome": "StormRush7869", "v": 11}, {"x": 74.42, "y": 8.23, "nome": "VoltZero6190", "v": 11}, {"x": 74.08, "y": 8.1, "nome": "ApexMax5953", "v": 13}, {"x": 76.83, "y": 5.26, "nome": "RacerPro6900", "v": 12}, {"x": 75.3, "y": 7.75, "nome": "TurboPrime8366", "v": 10}, {"x": 74.44, "y": 8.8, "nome": "BlazeX6952", "v": 11}, {"x": 74.25, "y": 8.94, "nome": "FastOne9662", "v": 14}, {"x": 73.23, "y": 9.87, "nome": "FastRush1867", "v": 11}, {"x": 73.02, "y": 8.97, "nome": "DriftX3885", "v": 12}, {"x": 74.93, "y": 7.95, "nome": "FastRS4722", "v": 10}, {"x": 69.6, "y": 6.4, "nome": "NitroOne9719", "v": 11}, {"x": 73.39, "y": 8.85, "nome": "NitroX215", "v": 10}, {"x": 73.92, "y": 8.09, "nome": "VoltPro8826", "v": 15}, {"x": 73.61, "y": 6.74, "nome": "RacerRS6483", "v": 11}, {"x": 75.99, "y": 8.0, "nome": "ApexOne2246", "v": 11}],
+        rally_sim: [{"x": 71.43, "y": 7.59, "nome": "VoltOne9039", "v": 12}, {"x": 72.23, "y": 7.95, "nome": "BlazeX9571", "v": 10}, {"x": 77.48, "y": 9.6, "nome": "VoltX9908", "v": 10}, {"x": 70.44, "y": 9.13, "nome": "ApexZero722", "v": 10}, {"x": 73.03, "y": 9.36, "nome": "NitroGT1007", "v": 14}, {"x": 72.27, "y": 6.26, "nome": "BlazePrime9018", "v": 10}, {"x": 75.29, "y": 8.24, "nome": "VoltZero4138", "v": 10}, {"x": 79.21, "y": 5.72, "nome": "DriftPro5138", "v": 10}, {"x": 72.35, "y": 7.35, "nome": "ApexGT1133", "v": 10}, {"x": 75.16, "y": 6.12, "nome": "FastRS3460", "v": 11}, {"x": 71.89, "y": 9.95, "nome": "FastRush4499", "v": 10}, {"x": 72.77, "y": 8.96, "nome": "ApexZero5678", "v": 10}, {"x": 75.25, "y": 9.47, "nome": "TurboPrime7090", "v": 12}, {"x": 75.1, "y": 4.67, "nome": "VoltMax6058", "v": 11}, {"x": 75.37, "y": 10.29, "nome": "ApexOne6740", "v": 10}, {"x": 74.62, "y": 5.69, "nome": "BlazeGT2466", "v": 11}, {"x": 72.93, "y": 8.22, "nome": "VoltX8772", "v": 10}, {"x": 76.09, "y": 8.18, "nome": "StormPro2857", "v": 12}, {"x": 75.35, "y": 7.53, "nome": "DriftPrime2874", "v": 10}, {"x": 77.69, "y": 4.91, "nome": "VortexZero3869", "v": 10}, {"x": 75.22, "y": 6.14, "nome": "RacerOne7103", "v": 12}, {"x": 71.3, "y": 7.55, "nome": "DriftPro7036", "v": 10}, {"x": 71.86, "y": 6.18, "nome": "BlazePro3072", "v": 11}, {"x": 80.7, "y": 11.61, "nome": "ApexRush8117", "v": 11}, {"x": 74.25, "y": 7.52, "nome": "ApexElite7024", "v": 10}, {"x": 74.08, "y": 12.32, "nome": "StormOne2822", "v": 11}, {"x": 70.34, "y": 7.71, "nome": "TurboRush1222", "v": 10}, {"x": 71.12, "y": 10.34, "nome": "VortexGT5387", "v": 10}, {"x": 71.87, "y": 5.16, "nome": "VortexRS4754", "v": 10}, {"x": 72.59, "y": 9.47, "nome": "RacerElite9592", "v": 11}, {"x": 77.79, "y": 6.44, "nome": "ApexZero989", "v": 10}, {"x": 74.85, "y": 8.48, "nome": "NitroPro3052", "v": 11}, {"x": 72.21, "y": 6.59, "nome": "ApexPrime1799", "v": 10}, {"x": 73.1, "y": 8.15, "nome": "VoltRush2566", "v": 11}, {"x": 77.6, "y": 8.43, "nome": "ApexPro4497", "v": 12}, {"x": 73.99, "y": 6.23, "nome": "RacerMax259", "v": 10}, {"x": 75.83, "y": 4.25, "nome": "StormZero1051", "v": 10}, {"x": 74.13, "y": 6.16, "nome": "NitroZero9460", "v": 10}, {"x": 73.19, "y": 5.51, "nome": "TurboPro5992", "v": 10}, {"x": 80.14, "y": 7.86, "nome": "TurboPro8783", "v": 10}, {"x": 73.9, "y": 5.34, "nome": "VortexZero820", "v": 10}, {"x": 73.93, "y": 4.29, "nome": "BlazeMax1411", "v": 10}, {"x": 76.19, "y": 5.36, "nome": "RacerX8629", "v": 10}, {"x": 73.93, "y": 9.44, "nome": "BlazeElite1717", "v": 10}, {"x": 77.96, "y": 6.68, "nome": "StormOne3744", "v": 10}, {"x": 73.77, "y": 9.61, "nome": "DriftPrime8835", "v": 10}, {"x": 78.58, "y": 9.53, "nome": "DriftPro6975", "v": 10}, {"x": 74.52, "y": 7.25, "nome": "DriftPrime8097", "v": 11}, {"x": 73.02, "y": 8.87, "nome": "VortexGT736", "v": 10}, {"x": 76.41, "y": 8.28, "nome": "ApexRS8290", "v": 10}, {"x": 73.64, "y": 6.59, "nome": "NitroPrime2810", "v": 12}, {"x": 77.46, "y": 10.58, "nome": "FastOne6915", "v": 10}],
+        stock_sim: [{"x": 76.99, "y": 8.08, "nome": "BlazeRS8963", "v": 11}, {"x": 74.28, "y": 6.11, "nome": "VortexGT9122", "v": 10}, {"x": 72.91, "y": 9.69, "nome": "NitroOne3554", "v": 10}, {"x": 74.18, "y": 8.44, "nome": "ApexMax8565", "v": 10}, {"x": 73.9, "y": 8.04, "nome": "VoltOne6981", "v": 11}, {"x": 77.75, "y": 6.0, "nome": "TurboMax2379", "v": 10}, {"x": 70.54, "y": 9.8, "nome": "RacerX5314", "v": 12}, {"x": 72.4, "y": 9.21, "nome": "StormZero10", "v": 13}, {"x": 79.56, "y": 8.29, "nome": "StormMax7199", "v": 10}, {"x": 71.95, "y": 7.51, "nome": "VortexX9553", "v": 11}, {"x": 71.36, "y": 9.7, "nome": "StormElite5764", "v": 11}, {"x": 72.54, "y": 9.92, "nome": "FastRS1908", "v": 10}, {"x": 74.23, "y": 6.64, "nome": "NitroPro3710", "v": 10}, {"x": 72.25, "y": 7.98, "nome": "NitroPro1509", "v": 10}, {"x": 74.92, "y": 7.48, "nome": "FastGT450", "v": 11}, {"x": 78.08, "y": 8.4, "nome": "BlazeOne8287", "v": 11}, {"x": 71.61, "y": 8.27, "nome": "RacerPrime1910", "v": 10}, {"x": 72.23, "y": 13.42, "nome": "VortexZero332", "v": 11}, {"x": 76.89, "y": 7.63, "nome": "NitroZero2983", "v": 10}, {"x": 70.9, "y": 8.76, "nome": "ApexMax7957", "v": 10}, {"x": 73.31, "y": 7.69, "nome": "FastRush6487", "v": 10}, {"x": 77.16, "y": 6.5, "nome": "DriftX5046", "v": 10}, {"x": 72.46, "y": 7.13, "nome": "StormPro6831", "v": 10}, {"x": 75.77, "y": 7.85, "nome": "NitroMax8930", "v": 10}, {"x": 75.6, "y": 9.97, "nome": "ApexZero8977", "v": 10}, {"x": 72.26, "y": 6.27, "nome": "VoltRush6090", "v": 11}, {"x": 76.77, "y": 9.96, "nome": "BlazePrime282", "v": 10}, {"x": 72.79, "y": 9.35, "nome": "FastMax4627", "v": 11}, {"x": 76.84, "y": 10.41, "nome": "FastRush7222", "v": 10}, {"x": 73.9, "y": 7.63, "nome": "FastOne4281", "v": 10}, {"x": 77.67, "y": 3.66, "nome": "NitroElite3175", "v": 10}, {"x": 75.93, "y": 6.75, "nome": "ApexPrime8931", "v": 11}, {"x": 77.49, "y": 11.17, "nome": "BlazePrime1323", "v": 10}, {"x": 72.23, "y": 8.98, "nome": "NitroGT4105", "v": 10}, {"x": 72.44, "y": 6.39, "nome": "RacerRush2810", "v": 12}, {"x": 73.5, "y": 6.27, "nome": "RacerElite3249", "v": 12}, {"x": 76.17, "y": 7.82, "nome": "VoltElite8033", "v": 10}, {"x": 75.01, "y": 10.01, "nome": "BlazePrime1069", "v": 10}, {"x": 77.91, "y": 9.22, "nome": "VortexGT8249", "v": 13}, {"x": 71.08, "y": 8.83, "nome": "ApexRS3985", "v": 10}, {"x": 72.22, "y": 9.49, "nome": "NitroRush6507", "v": 11}, {"x": 75.23, "y": 6.47, "nome": "StormPro3418", "v": 12}, {"x": 79.4, "y": 9.18, "nome": "NitroPrime9335", "v": 10}, {"x": 75.97, "y": 10.64, "nome": "VortexRS4909", "v": 11}, {"x": 77.69, "y": 9.01, "nome": "DriftRush7171", "v": 11}, {"x": 75.56, "y": 6.5, "nome": "ApexOne3535", "v": 10}, {"x": 70.94, "y": 10.79, "nome": "ApexOne9977", "v": 10}, {"x": 71.03, "y": 5.47, "nome": "ApexPro9697", "v": 11}, {"x": 78.0, "y": 9.46, "nome": "RacerRS1239", "v": 13}, {"x": 71.89, "y": 11.28, "nome": "DriftRush8231", "v": 11}, {"x": 76.56, "y": 6.18, "nome": "VortexZero5974", "v": 11}, {"x": 73.8, "y": 8.23, "nome": "DriftMax7425", "v": 11}, {"x": 76.89, "y": 7.21, "nome": "StormZero7901", "v": 10}, {"x": 74.93, "y": 7.29, "nome": "ApexRush2926", "v": 10}, {"x": 76.96, "y": 7.38, "nome": "BlazeRS5460", "v": 12}, {"x": 76.16, "y": 6.33, "nome": "StormRS9199", "v": 11}, {"x": 78.41, "y": 8.6, "nome": "BlazeMax4432", "v": 10}, {"x": 75.15, "y": 6.65, "nome": "TurboRS5878", "v": 11}, {"x": 75.91, "y": 9.43, "nome": "DriftPrime5268", "v": 10}, {"x": 81.1, "y": 6.92, "nome": "BlazeRS9512", "v": 10}, {"x": 72.65, "y": 10.24, "nome": "BlazeX756", "v": 10}, {"x": 71.35, "y": 8.36, "nome": "VoltPro2318", "v": 11}, {"x": 70.31, "y": 5.51, "nome": "BlazeZero3100", "v": 10}, {"x": 73.87, "y": 11.41, "nome": "ApexRS9814", "v": 13}, {"x": 79.67, "y": 13.72, "nome": "StormElite3604", "v": 10}, {"x": 73.22, "y": 12.54, "nome": "VoltElite2093", "v": 11}, {"x": 77.11, "y": 6.96, "nome": "ApexZero6464", "v": 10}, {"x": 72.12, "y": 7.25, "nome": "FastElite7863", "v": 10}, {"x": 77.08, "y": 9.85, "nome": "BlazeMax5231", "v": 10}, {"x": 71.9, "y": 8.5, "nome": "VoltX7683", "v": 10}, {"x": 75.03, "y": 8.38, "nome": "NitroMax5993", "v": 11}, {"x": 78.44, "y": 10.38, "nome": "VortexZero7507", "v": 11}, {"x": 70.81, "y": 6.43, "nome": "TurboRS2134", "v": 10}, {"x": 77.78, "y": 9.02, "nome": "VoltGT673", "v": 10}, {"x": 80.76, "y": 5.3, "nome": "StormElite6491", "v": 10}, {"x": 76.09, "y": 7.5, "nome": "ApexElite6323", "v": 10}, {"x": 75.17, "y": 9.74, "nome": "StormMax1199", "v": 12}, {"x": 72.71, "y": 8.07, "nome": "VortexPro690", "v": 11}, {"x": 74.86, "y": 7.28, "nome": "ApexX9939", "v": 12}, {"x": 75.69, "y": 6.52, "nome": "VoltX4551", "v": 10}, {"x": 73.37, "y": 13.09, "nome": "VortexRush4888", "v": 10}, {"x": 77.11, "y": 7.76, "nome": "RacerRS7565", "v": 11}, {"x": 74.85, "y": 10.54, "nome": "DriftPro1862", "v": 10}, {"x": 72.73, "y": 6.23, "nome": "ApexGT763", "v": 10}, {"x": 74.99, "y": 10.34, "nome": "NitroGT3650", "v": 11}, {"x": 73.82, "y": 8.94, "nome": "VoltPrime333", "v": 11}, {"x": 71.13, "y": 10.86, "nome": "ApexMax4086", "v": 11}, {"x": 77.48, "y": 8.03, "nome": "BlazeX5407", "v": 10}, {"x": 78.76, "y": 6.29, "nome": "TurboRush1063", "v": 10}, {"x": 75.01, "y": 10.88, "nome": "RacerMax9117", "v": 10}, {"x": 78.81, "y": 11.23, "nome": "DriftRush6598", "v": 10}, {"x": 73.59, "y": 8.07, "nome": "FastZero1099", "v": 11}, {"x": 75.3, "y": 8.08, "nome": "FastZero2204", "v": 11}, {"x": 71.2, "y": 9.06, "nome": "VoltX9834", "v": 13}, {"x": 73.83, "y": 11.88, "nome": "DriftX4616", "v": 10}, {"x": 72.57, "y": 12.27, "nome": "ApexElite1681", "v": 11}, {"x": 73.53, "y": 9.56, "nome": "ApexElite971", "v": 12}]
+      };
+
+      // 1. Histograma Tempo de Volta (25 bins exatos)
+      const histLabels = [
+        '51.2s','53.7s','56.2s','58.7s','61.2s','63.6s','66.1s','68.6s','71.1s',
+        '73.6s','76.0s','78.5s','81.0s','83.5s','85.9s','88.4s','90.9s','93.4s',
+        '95.9s','98.3s','100.8s','103.3s','105.8s','108.3s','110.7s'
+      ];
+      const histCounts = [198, 244, 513, 935, 1628, 2656, 3598, 4850, 5924, 6369, 6474, 5871, 4959, 3982, 2853, 1782, 1055, 554, 305, 150, 62, 27, 8, 1, 2];
+
+      new Chart(document.getElementById('histTempoChart'), {
+        type: 'bar',
+        data: {
+          labels: histLabels,
+          datasets: [{
+            label: 'Frequência de Voltas',
+            data: histCounts,
+            backgroundColor: 'rgba(37, 99, 235, 0.8)',
+            borderColor: '#1d4ed8',
+            borderWidth: 1,
+            borderRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => `Faixa ~ ${items[0].label}`,
+                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-BR')} voltas`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { maxTicksLimit: 8, font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: { font: { size: 10 } },
+              title: { display: true, text: 'Voltas', font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      // 2. Insight 1: Curva de Depleção Energética & Pane Seca (100% nativo sem plugin externo)
+      new Chart(document.getElementById('fuelChart'), {
+        type: 'line',
+        data: {
+          labels: laps,
+          datasets: [
+            {
+              label: 'Combustível Médio (%)',
+              data: combLap,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              fill: true,
+              borderWidth: 2.5,
+              pointRadius: 0,
+              tension: 0.2,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Alerta Reserva (10%)',
+              data: alertLine10,
+              borderColor: '#f59e0b',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Panes Secas (0%)',
+              data: zeroLap,
+              backgroundColor: 'rgba(220, 38, 38, 0.8)',
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { font: { size: 10 }, boxWidth: 12 } }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Número da Volta (Janela Pit recomendada: v. 24 a 30)', font: { size: 10 } },
+              ticks: { maxTicksLimit: 10, font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              min: 0,
+              max: 105,
+              title: { display: true, text: 'Combustível (%)', font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 300,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Panes Secas', font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      // 3. Insight 2: Scatter Pilotos >= 10 voltas (Média vs Desvio Padrão)
+      new Chart(document.getElementById('scatterPilotosChart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'formula_sim', data: scatterData.formula_sim, backgroundColor: 'rgba(37, 99, 235, 0.7)', pointRadius: 3.5 },
+            { label: 'kart', data: scatterData.kart, backgroundColor: 'rgba(16, 185, 129, 0.7)', pointRadius: 3.5 },
+            { label: 'stock_sim', data: scatterData.stock_sim, backgroundColor: 'rgba(245, 158, 11, 0.7)', pointRadius: 3.5 },
+            { label: 'rally_sim', data: scatterData.rally_sim, backgroundColor: 'rgba(139, 92, 246, 0.7)', pointRadius: 3.5 },
+            {
+              type: 'line',
+              label: 'Mediana DP (8,15s)',
+              data: [{x: 68.5, y: 8.15}, {x: 81.5, y: 8.15}],
+              borderColor: '#ef4444',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { font: { size: 10 }, boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const p = ctx.raw;
+                  if (!p.nome) return 'Mediana Desvio Padrão: 8,15s';
+                  return `${p.nome} (${p.v}v): Média ${p.x}s | DP ${p.y}s`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 68.5,
+              max: 81.5,
+              title: { display: true, text: 'Tempo Médio (s) — Mais rápido à esquerda', font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            },
+            y: {
+              title: { display: true, text: 'Desvio Padrão (s) — Mais estável abaixo', font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      // 4. Insight 3: Taxa de Pane Seca por Categoria
+      new Chart(document.getElementById('categoriaChart'), {
+        type: 'bar',
+        data: {
+          labels: ['stock_sim', 'kart', 'formula_sim', 'rally_sim'],
+          datasets: [{
+            label: 'Taxa de Pane Seca (%)',
+            data: [1.70, 1.60, 1.45, 1.41],
+            backgroundColor: ['#dc2626', '#ea580c', '#2563eb', '#059669'],
+            borderRadius: 5,
+            barThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Incidência de Pane Seca: ${ctx.raw.toFixed(2)}%`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' } } },
+            y: {
+              min: 0,
+              max: 2.0,
+              title: { display: true, text: 'Voltas com Pane Seca (%)', font: { size: 10 } },
+              ticks: { font: { size: 10 }, callback: (v) => v.toFixed(1) + '%' }
+            }
+          }
+        }
+      });
+
+      // 5. Insight 4: Top 5 Mais Consistentes vs Top 5 Menos Consistentes (>= 500 voltas)
+      new Chart(document.getElementById('equipesChart'), {
+        type: 'bar',
+        data: {
+          labels: [
+            'Equipe Sit Racing',
+            'Equipe Omnis Racing',
+            'Equipe Adipisci Racing',
+            'Equipe Aliquam Racing',
+            'Equipe Doloribus Racing',
+            'Equipe Facilis Racing',
+            'Equipe Fugit Racing',
+            'Equipe Vel Racing',
+            'Equipe Totam Racing',
+            'Equipe Dolor Racing'
+          ],
+          datasets: [{
+            label: 'Desvio Padrão (s)',
+            data: [7.87, 7.89, 7.91, 8.03, 8.16, 8.48, 8.48, 8.49, 8.50, 8.52],
+            backgroundColor: [
+              '#10b981','#10b981','#10b981','#10b981','#10b981',
+              '#f97316','#f97316','#f97316','#f97316','#f97316'
+            ],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Desvio Padrão: ${ctx.raw.toFixed(2)}s`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 7.4,
+              max: 8.7,
+              title: { display: true, text: 'Desvio Padrão (s) — Verde: Top 5 Estáveis | Laranja: Bottom 5', font: { size: 9.5 } },
+              ticks: { font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 10 } }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
